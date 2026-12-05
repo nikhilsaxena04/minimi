@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>minimi</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1 class="brand-title">minimi</h1>
+          <div class="brand-meta" id="tz-label"></div>
+        </div>
+        <button type="button" class="btn" id="new-chat-btn">New chat</button>
+      </header>
+
+      <section class="messages" id="messages" aria-live="polite"></section>
+
+      <div class="error-banner" id="error-banner" hidden></div>
+
+      <div class="status-bar" id="status-bar" hidden>
+        <span id="status-text">Working...</span>
+        <button type="button" class="btn" id="stop-btn">Stop</button>
+      </div>
+
+      <form class="composer" id="chat-form">
+        <textarea
+          id="prompt-input"
+          rows="2"
+          maxlength="8000"
+          placeholder="Ask a question, recall a past chat, or check what changed..."
+          aria-label="Message"
+        ></textarea>
+        <div class="composer-actions">
+          <span class="composer-hint">Enter to send · Shift+Enter for newline</span>
+          <button type="submit" class="btn btn-primary" id="send-btn">Send</button>
+        </div>
+      </form>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
+
