@@ -8,8 +8,6 @@ export interface AppConfig {
   geminiApiKey: string | undefined;
   anthropicApiKey: string | undefined;
   exaApiKey: string | undefined;
-  allowAgentNow: boolean;
-  agentNowRaw: string | undefined;
 }
 
 function parsePort(raw: string | undefined): number {
@@ -38,7 +36,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const geminiApiKey = env.GEMINI_API_KEY?.trim() || undefined;
   const anthropicApiKey = env.ANTHROPIC_API_KEY?.trim() || undefined;
   const exaApiKey = env.EXA_API_KEY?.trim() || undefined;
-  const allowAgentNow = env.NODE_ENV === 'test' || env.MINIMI_DEMO_CLOCK === '1';
 
   return {
     host: env.HOST?.trim() || '127.0.0.1',
@@ -48,8 +45,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     geminiApiKey,
     anthropicApiKey,
     exaApiKey,
-    allowAgentNow,
-    agentNowRaw: env.AGENT_NOW?.trim() || undefined,
   };
 }
 
