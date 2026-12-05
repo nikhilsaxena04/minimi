@@ -31,7 +31,7 @@ Evaluated across the 16-case behaviour suite (`npm run eval`) using recorded sea
 
 - Live `gemini-3.5-flash` hit the free-tier 5 RPM / 20 RPD quota before completing a full 16-case pass, so single-model `gemini-3.5-flash-lite` is the default and two-gear routing was not retained without benchmark evidence showing an improvement.
 - Live Exa `/search` (`contents.highlights` + `objective`) and `gemini-3.5-flash-lite` end-to-end verification passed with 6 retrieved sources and 4 valid `[S#]` citations (`0` invalid); Exa request shaping and error handling are also verified in `test/search.test.ts`.
-- Unit suite (`npm test`): 23 / 23 passing (`typecheck` clean).
+- Unit suite (`npm test`): 24 / 24 passing (`typecheck` clean).
 
 **Rejected.** Vector DB / embeddings (exact calendar dates are the primary key), second memory/fetch tools, critic model, multi-agent frameworks, hosted DB, and unbounded deep research.
 

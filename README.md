@@ -16,7 +16,7 @@ cp .env.example .env
 
 Edit `.env` and set:
 
-- `GEMINI_API_KEY` (or `ANTHROPIC_API_KEY` if using a `claude-*` `MODEL_MAIN`)
+- `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` (auto-selects `gemini-3.5-flash-lite` or `claude-sonnet-4-5`, or override with `MODEL_MAIN`)
 - `EXA_API_KEY` for live web search
 
 Start the development server:
@@ -47,10 +47,12 @@ npm test
 npm run eval
 ```
 
-- `npm test` runs deterministic unit tests using temporary directories and mocked/in-memory providers.
+- `npm test` runs 24 deterministic unit tests using temporary directories and mocked/in-memory providers.
 - `npm run eval` runs the 16-case recorded-fixture agent evaluation suite.
 - To run the fixture-backed evaluation against a live model configured in `.env`:
 
 ```bash
 npm run eval -- --live --model gemini-3.5-flash-lite --reps 1 --delay-ms 4000
 ```
+
+See [DESIGN.md](./DESIGN.md) for architecture decisions, measured results, and known limits.
