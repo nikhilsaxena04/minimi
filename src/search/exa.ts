@@ -1,4 +1,3 @@
-import { addCalendarDays } from '../time/resolve.ts';
 import {
   isSafeHttpUrl,
   type RawSearchHit,
@@ -10,7 +9,6 @@ type ExaResultItem = {
   title?: unknown;
   url?: unknown;
   publishedDate?: unknown;
-  text?: unknown;
   highlights?: unknown;
 };
 
@@ -21,7 +19,6 @@ type ExaResponseBody = {
 const EXA_SEARCH_URL = 'https://api.exa.ai/search';
 const MAX_EXCERPT_CHARS = 500;
 const NOW_CACHE_MAX_AGE_HOURS = 24;
-const NEWS_DEFAULT_WINDOW_DAYS = 30;
 
 function normalizePublishedDate(value: unknown): string | null {
   if (typeof value !== 'string') return null;
@@ -33,23 +30,15 @@ function normalizePublishedDate(value: unknown): string | null {
 }
 
 function pickExcerpt(item: ExaResultItem): string {
-  if (Array.isArray(item.highlights)) {
-    const joined = item.highlights
-      .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (joined) {
-      return joined.slice(0, MAX_EXCERPT_CHARS);
-    }
+  if (!Array.isArray(item.highlights)) {
+    return '';
   }
-  if (typeof item.text === 'string') {
-    const collapsed = item.text.replace(/\s+/g, ' ').trim();
-    if (collapsed) {
-      return collapsed.slice(0, MAX_EXCERPT_CHARS);
-    }
-  }
-  return '';
+  const joined = item.highlights
+    .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return joined.slice(0, MAX_EXCERPT_CHARS);
 }
 
 export class ExaSearchProvider implements SearchProvider {
@@ -73,7 +62,6 @@ export class ExaSearchProvider implements SearchProvider {
   ): Promise<RawSearchHit[]> {
     const contents: Record<string, unknown> = {
       highlights: { maxCharacters: MAX_EXCERPT_CHARS },
-      text: { maxCharacters: MAX_EXCERPT_CHARS },
     };
     if (query.mode === 'now') {
       contents.maxAgeHours = NOW_CACHE_MAX_AGE_HOURS;
@@ -86,16 +74,16 @@ export class ExaSearchProvider implements SearchProvider {
       contents,
     };
 
+    if (query.objective) {
+      payload.objective = query.objective;
+    }
+
     if (query.domains && query.domains.length > 0) {
       payload.includeDomains = query.domains;
     }
 
-    if (query.mode === 'since' && query.since) {
+    if (query.since && (query.mode === 'since' || query.mode === 'news')) {
       payload.startPublishedDate = `${query.since}T00:00:00.000Z`;
-    } else if (query.mode === 'news') {
-      const startDate =
-        query.since ?? addCalendarDays(options.localDate, -NEWS_DEFAULT_WINDOW_DAYS);
-      payload.startPublishedDate = `${startDate}T00:00:00.000Z`;
     }
 
     const response = await this.fetchImpl(EXA_SEARCH_URL, {
@@ -137,4 +125,3 @@ export class ExaSearchProvider implements SearchProvider {
     return hits;
   }
 }
-

@@ -2,6 +2,7 @@ type SearchMode = 'now' | 'since' | 'news';
 
 export type SearchQuery = {
   query: string;
+  objective?: string | undefined;
   mode: SearchMode;
   since?: string | undefined;
   domains?: string[] | undefined;

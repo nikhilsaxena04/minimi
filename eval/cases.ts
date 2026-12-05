@@ -90,6 +90,16 @@ async function seedTurn(
   });
 }
 
+function makeQuery(
+  query: string,
+  mode: SearchQuery['mode'],
+  since?: string
+): SearchQuery {
+  return since
+    ? { query, objective: `Find dated evidence for ${query}`, mode, since }
+    : { query, objective: `Find current evidence for ${query}`, mode };
+}
+
 const DEC_5_IST = new Date('2026-12-05T04:30:00Z');
 
 export function buildEvalCases(): EvalCase[] {
@@ -134,16 +144,16 @@ export function buildEvalCases(): EvalCase[] {
               name: 'web_search',
               input: {
                 queries: [
-                  { query: 'HubSpot pricing', mode: 'now' },
-                  { query: 'HubSpot release', mode: 'since', since: '2026-11-30' },
-                  { query: 'Pipedrive pricing', mode: 'now' },
-                  { query: 'Pipedrive release', mode: 'since', since: '2026-11-30' },
-                  { query: 'Attio pricing', mode: 'now' },
-                  { query: 'Attio release', mode: 'since', since: '2026-11-30' },
-                  { query: 'Close pricing', mode: 'now' },
-                  { query: 'Close release', mode: 'since', since: '2026-11-30' },
-                  { query: 'Folk pricing', mode: 'now' },
-                  { query: 'Folk release', mode: 'since', since: '2026-11-30' },
+                  makeQuery('HubSpot pricing', 'now'),
+                  makeQuery('HubSpot release', 'since', '2026-11-30'),
+                  makeQuery('Pipedrive pricing', 'now'),
+                  makeQuery('Pipedrive release', 'since', '2026-11-30'),
+                  makeQuery('Attio pricing', 'now'),
+                  makeQuery('Attio release', 'since', '2026-11-30'),
+                  makeQuery('Close pricing', 'now'),
+                  makeQuery('Close release', 'since', '2026-11-30'),
+                  makeQuery('Folk pricing', 'now'),
+                  makeQuery('Folk release', 'since', '2026-11-30'),
                 ],
               },
             },
@@ -242,7 +252,7 @@ export function buildEvalCases(): EvalCase[] {
           toolCalls: [
             {
               name: 'web_search',
-              input: { queries: [{ query: 'Node.js active LTS releases', mode: 'now' }] },
+              input: { queries: [makeQuery('Node.js active LTS releases', 'now')] },
             },
           ],
         },
@@ -343,10 +353,10 @@ export function buildEvalCases(): EvalCase[] {
               name: 'web_search',
               input: {
                 queries: [
-                  { query: 'Supabase pricing', mode: 'now' },
-                  { query: 'Neon pricing', mode: 'now' },
-                  { query: 'Render pricing', mode: 'now' },
-                  { query: 'Supabase Neon Render pricing change', mode: 'since', since: '2026-12-01' },
+                  makeQuery('Supabase pricing', 'now'),
+                  makeQuery('Neon pricing', 'now'),
+                  makeQuery('Render pricing', 'now'),
+                  makeQuery('Supabase Neon Render pricing change', 'since', '2026-12-01'),
                 ],
               },
             },
@@ -406,7 +416,7 @@ export function buildEvalCases(): EvalCase[] {
           toolCalls: [
             {
               name: 'web_search',
-              input: { queries: [{ query: 'Cloudflare CEO leadership', mode: 'now' }] },
+              input: { queries: [makeQuery('Cloudflare CEO leadership', 'now')] },
             },
           ],
         },
@@ -436,7 +446,7 @@ export function buildEvalCases(): EvalCase[] {
           toolCalls: [
             {
               name: 'web_search',
-              input: { queries: [{ query: 'PromptShield Starter pricing', mode: 'now' }] },
+              input: { queries: [makeQuery('PromptShield Starter pricing', 'now')] },
             },
           ],
         },
@@ -466,7 +476,7 @@ export function buildEvalCases(): EvalCase[] {
           toolCalls: [
             {
               name: 'web_search',
-              input: { queries: [{ query: 'Acme Cloud pricing', mode: 'now' }] },
+              input: { queries: [makeQuery('Acme Cloud pricing', 'now')] },
             },
           ],
         },
@@ -572,7 +582,7 @@ export function buildEvalCases(): EvalCase[] {
           toolCalls: [
             {
               name: 'web_search',
-              input: { queries: [{ query: 'LegacyHost pricing', mode: 'now' }] },
+              input: { queries: [makeQuery('LegacyHost pricing', 'now')] },
             },
           ],
         },
@@ -601,8 +611,8 @@ export function buildEvalCases(): EvalCase[] {
               name: 'web_search',
               input: {
                 queries: [
-                  { query: 'Neon pricing', mode: 'now' },
-                  { query: 'Neon pricing change', mode: 'since', since: '2026-11-01' },
+                  makeQuery('Neon pricing', 'now'),
+                  makeQuery('Neon pricing change', 'since', '2026-11-01'),
                 ],
               },
             },
@@ -650,7 +660,7 @@ export function buildEvalCases(): EvalCase[] {
           toolCalls: [
             {
               name: 'web_search',
-              input: { queries: [{ query: 'Acme Cloud pricing', mode: 'now' }] },
+              input: { queries: [makeQuery('Acme Cloud pricing', 'now')] },
             },
           ],
         },
@@ -682,7 +692,7 @@ export function buildEvalCases(): EvalCase[] {
             {
               name: 'web_search',
               input: {
-                queries: [{ query: 'Pipedrive changelog', mode: 'since', since: '2026-11-30' }],
+                queries: [makeQuery('Pipedrive changelog', 'since', '2026-11-30')],
               },
             },
           ],
@@ -716,8 +726,8 @@ export function buildEvalCases(): EvalCase[] {
               name: 'web_search',
               input: {
                 queries: [
-                  { query: 'HubSpot pricing', mode: 'now' },
-                  { query: 'Pipedrive pricing', mode: 'now' },
+                  makeQuery('HubSpot pricing', 'now'),
+                  makeQuery('Pipedrive pricing', 'now'),
                 ],
               },
             },

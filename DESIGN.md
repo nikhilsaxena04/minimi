@@ -30,7 +30,7 @@ Evaluated across the 16-case behaviour suite (`npm run eval`) using recorded sea
 | Live single model (`gemini-3.5-flash-lite`, `thinkingLevel: low`) | 14 / 16 | 15,963 ms / 19,852 ms | 16,075 ms / 20,138 ms | 1.56 | 49,878 / 2,413 |
 
 - Live `gemini-3.5-flash` hit the free-tier 5 RPM / 20 RPD quota before completing a full 16-case pass, so single-model `gemini-3.5-flash-lite` is the default and two-gear routing was not retained without benchmark evidence showing an improvement.
-- Live Exa search (`EXA_API_KEY`) was not tested in this environment because no Exa credential was provisioned; Exa request shaping and response parsing are verified against mocked HTTP payloads in `test/search.test.ts`.
+- Live Exa `/search` (`contents.highlights` + `objective`) and `gemini-3.5-flash-lite` end-to-end verification passed with 6 retrieved sources and 4 valid `[S#]` citations (`0` invalid); Exa request shaping and error handling are also verified in `test/search.test.ts`.
 - Unit suite (`npm test`): 23 / 23 passing (`typecheck` clean).
 
 **Rejected.** Vector DB / embeddings (exact calendar dates are the primary key), second memory/fetch tools, critic model, multi-agent frameworks, hosted DB, and unbounded deep research.
@@ -38,3 +38,4 @@ Evaluated across the 16-case behaviour suite (`npm run eval`) using recorded sea
 **Limits.** Cannot prove unannounced changes when pages lack dates or prior snapshots; search providers can miss evergreen changelogs; English date phrases only; single local unauthenticated JSONL store bound to `127.0.0.1`; model calls subject to upstream free-tier RPM/RPD quotas.
 
 **Next week.** Snapshot cited URLs on first retrieval for exact historical diffs; run live Exa coverage tests once an Exa key is available; add a second search provider only if measured availability/recall requires it; support multilingual date phrases.
+

@@ -32,11 +32,15 @@ function makeMockModel(
         for (let i = 0; i < step.toolCalls.length; i++) {
           const tc = step.toolCalls[i];
           if (!tc) continue;
+          const inputWithObjective =
+            tc.name === 'web_search' && !('objective' in tc.input)
+              ? { objective: 'Retrieve evidence for evaluation case', ...tc.input }
+              : tc.input;
           parts.push({
             type: 'tool-call',
             toolCallId: `call_${stepIndex}_${i}`,
             toolName: tc.name,
-            input: JSON.stringify(tc.input),
+            input: JSON.stringify(inputWithObjective),
           });
         }
         parts.push({

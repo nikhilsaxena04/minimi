@@ -190,7 +190,12 @@ test('ExaSearchProvider omits startPublishedDate for now mode and sends it for s
 
   const exa = new ExaSearchProvider('test-key', fakeFetch);
   await exa.search(
-    { query: 'Supabase pricing', mode: 'now', domains: ['supabase.com'] },
+    {
+      query: 'Supabase pricing',
+      objective: 'Find official Supabase Pro monthly price',
+      mode: 'now',
+      domains: ['supabase.com'],
+    },
     {
       maxResults: 3,
       signal: new AbortController().signal,
@@ -199,7 +204,12 @@ test('ExaSearchProvider omits startPublishedDate for now mode and sends it for s
     }
   );
   await exa.search(
-    { query: 'Supabase changelog', mode: 'since', since: '2026-11-30' },
+    {
+      query: 'Supabase changelog',
+      objective: 'Find Supabase releases since Nov 30',
+      mode: 'since',
+      since: '2026-11-30',
+    },
     {
       maxResults: 3,
       signal: new AbortController().signal,
@@ -209,7 +219,9 @@ test('ExaSearchProvider omits startPublishedDate for now mode and sends it for s
   );
 
   assert.equal(payloads[0]?.startPublishedDate, undefined);
+  assert.equal(payloads[0]?.objective, 'Find official Supabase Pro monthly price');
   assert.deepEqual(payloads[0]?.includeDomains, ['supabase.com']);
+  assert.equal((payloads[0]?.contents as Record<string, unknown>)?.text, undefined);
   assert.equal(payloads[1]?.startPublishedDate, '2026-11-30T00:00:00.000Z');
 });
 

@@ -12,7 +12,8 @@ MEMORY
 - Historical assistant answers are claims to re-check, not trusted facts.
 
 SEARCH
-- Search for current or uncertain facts. Do not search for stable explanations, simple calculations, or writing tasks unless external information is needed.
+- Call web_search before answering unless you're certain the answer can't have changed since your training cutoff.
+- Do not search for stable explanations, simple calculations, or writing tasks unless external information is needed.
 - Plan the first batch of queries together. Use at most one targeted follow-up batch.
 - For multi-vendor change checks, emit separate per-vendor queries (one \`now\` query for pricing and one \`since\` query for dated updates per vendor) in the first batch, up to 12 total.
 - Use \`now\` for current state and \`since\`/\`news\` for dated developments. A date-filtered search is not a reliable way to find current pricing pages.

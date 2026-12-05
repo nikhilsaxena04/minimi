@@ -17,13 +17,25 @@ const MAX_EVIDENCE_PER_TURN = 24;
 
 export const searchQuerySchema = z
   .object({
-    query: z.string().trim().min(1).max(300),
-    mode: z.enum(['now', 'since', 'news']),
+    query: z
+      .string()
+      .trim()
+      .min(1)
+      .max(300)
+      .describe('Natural-language search query string.'),
+    mode: z
+      .enum(['now', 'since', 'news'])
+      .describe('Search mode: "now" for current state, "since" for dated updates, "news" for recent news.'),
     since: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, 'since must be YYYY-MM-DD')
-      .optional(),
-    domains: z.array(z.string().trim().min(1).max(120)).max(5).optional(),
+      .optional()
+      .describe('Required YYYY-MM-DD start date when mode is "since".'),
+    domains: z
+      .array(z.string().trim().min(1).max(120))
+      .max(5)
+      .optional()
+      .describe('Optional domain allowlist (e.g. ["supabase.com"]).'),
   })
   .superRefine((val, ctx) => {
     if (val.mode === 'since' && !val.since) {
@@ -36,7 +48,19 @@ export const searchQuerySchema = z
   });
 
 const webSearchInputSchema = z.object({
-  queries: z.array(searchQuerySchema).min(1).max(MAX_QUERIES_PER_TURN),
+  objective: z
+    .string()
+    .trim()
+    .min(1)
+    .max(4096)
+    .describe(
+      'Goal for this search turn; say which documents should rank first, which should be excluded, and what specific facts or figures to pull from them.'
+    ),
+  queries: z
+    .array(searchQuerySchema)
+    .min(1)
+    .max(MAX_QUERIES_PER_TURN)
+    .describe('Batch of query objects, each with { query, mode, since?, domains? }.'),
 });
 
 type QueryReport = {
@@ -172,6 +196,7 @@ export async function executeWebSearchBatch(
   }
 
   if (!ctx.provider) {
+    ctx.onStatus?.('Search unavailable: EXA_API_KEY not configured');
     return {
       evidence: [],
       queryReports: queries.map((q) => ({
@@ -182,7 +207,7 @@ export async function executeWebSearchBatch(
         note: 'Search provider is not configured (missing EXA_API_KEY).',
       })),
       budgetNote:
-        'Web search is unavailable because EXA_API_KEY is not configured. Do not invent facts or citations.',
+        'Web search is unavailable because EXA_API_KEY is not configured in .env. Tell the user explicitly to set EXA_API_KEY in .env and restart the server, and do not invent facts or citations.',
       freshnessNote: 'Search unavailable.',
     };
   }
@@ -305,10 +330,14 @@ export async function executeWebSearchBatch(
 export function createWebSearchTool(ctx: WebSearchContext) {
   return tool({
     description:
-      'Search the web with a batch of focused queries. Use mode="now" for current pricing/docs/facts (no publish-date filter), mode="since" with since="YYYY-MM-DD" for dated announcements/releases, or mode="news" for recent news.',
+      'Search the web with a batch of focused queries. Pass a turn-level objective plus queries: [{ query, mode, since?, domains? }]. Use mode="now" for current pricing/docs/facts (no publish-date filter), mode="since" with since="YYYY-MM-DD" for dated announcements/releases, or mode="news" for recent news.',
     inputSchema: webSearchInputSchema,
-    execute: async ({ queries }) => {
-      return executeWebSearchBatch(queries, ctx);
+    execute: async ({ objective, queries }) => {
+      const enriched = queries.map((q) => ({
+        ...q,
+        objective,
+      }));
+      return executeWebSearchBatch(enriched, ctx);
     },
   });
 }

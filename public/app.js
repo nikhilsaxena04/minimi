@@ -440,6 +440,23 @@ function initChatApp(libs) {
   });
 
   renderEmptyState();
+
+  fetch('/api/health')
+    .then((res) => (res.ok ? res.json() : null))
+    .then((health) => {
+      if (!health) return;
+      const notices = [];
+      if (!health.modelConfigured) {
+        notices.push('Model key missing: set GEMINI_API_KEY or ANTHROPIC_API_KEY in .env.');
+      }
+      if (!health.searchConfigured) {
+        notices.push('Web search disabled: set EXA_API_KEY in .env and restart to search live pages.');
+      }
+      if (notices.length > 0) {
+        showError(notices.join(' '));
+      }
+    })
+    .catch(() => undefined);
 }
 
 if (typeof document !== 'undefined') {
