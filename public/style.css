@@ -10,7 +10,7 @@
   --fg: #111111;
   --muted: #595959;
   --border: #dcdcdc;
-  --surface: #f7f7f7;
+  --surface: #f6f6f6;
 }
 
 html,
@@ -30,30 +30,59 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 20px 18px 0;
+  padding: 16px 18px 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
+  padding: 6px 0 14px;
+  border-bottom: 1px solid var(--fg);
 }
 
 .brand-group {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.agent-badge {
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border: 1px solid var(--fg);
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.agent-badge[data-state="working"] {
+  background: var(--fg);
+  color: var(--bg);
 }
 
 .brand-meta {
@@ -61,6 +90,12 @@ body {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .btn {
@@ -79,6 +114,12 @@ body {
   white-space: nowrap;
 }
 
+.btn-compact {
+  padding: 4px 10px;
+  min-height: 30px;
+  font-size: 12px;
+}
+
 .btn:hover:not(:disabled) {
   background: var(--fg);
   color: var(--bg);
@@ -86,6 +127,7 @@ body {
 
 .btn:focus-visible,
 .example-btn:focus-visible,
+.sources-summary:focus-visible,
 .composer textarea:focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 2px;
@@ -109,20 +151,27 @@ body {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding-bottom: 8px;
+  gap: 18px;
+  padding: 4px 0 12px;
 }
 
 .empty-state {
   border: 1px solid var(--border);
-  padding: 18px;
+  padding: 20px;
   background: var(--surface);
 }
 
-.empty-state p {
-  margin: 0 0 12px;
+.empty-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.empty-subtitle {
+  margin: 0 0 14px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .example-list {
@@ -132,6 +181,10 @@ body {
 }
 
 .example-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   text-align: left;
   background: var(--bg);
   color: var(--fg);
@@ -149,23 +202,44 @@ body {
   border-color: var(--fg);
 }
 
+.example-arrow {
+  color: var(--muted);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.example-btn:hover .example-arrow {
+  color: var(--fg);
+}
+
 .message {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-bottom: 16px;
+  gap: 8px;
+}
+
+.message-user {
+  align-self: flex-end;
+  max-width: 88%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+}
+
+.message-agent {
+  padding: 4px 0 16px;
   border-bottom: 1px solid var(--border);
 }
 
-.message:last-child {
+.message-agent:last-child {
   border-bottom: none;
 }
 
 .message-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -175,7 +249,14 @@ body {
   font-weight: 600;
   color: var(--fg);
   text-transform: lowercase;
-  letter-spacing: 0.01em;
+}
+
+.message-agent .message-role {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--fg);
+  padding: 0 5px;
 }
 
 .message-body {
@@ -260,25 +341,50 @@ body {
 }
 
 .sources-box {
-  margin-top: 6px;
-  padding: 10px 12px;
+  margin-top: 4px;
   border: 1px solid var(--border);
   background: var(--surface);
   font-size: 12px;
 }
 
-.sources-title {
+.sources-details {
+  margin: 0;
+}
+
+.sources-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 7px 10px;
   font-weight: 600;
-  margin-bottom: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-size: 11px;
+  font-size: 12px;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.sources-summary::-webkit-details-marker {
+  display: none;
+}
+
+.sources-summary::after {
+  content: "▾";
+  font-size: 12px;
   color: var(--muted);
+}
+
+.sources-details[open] .sources-summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.sources-details[open] .sources-summary::after {
+  content: "▴";
 }
 
 .sources-list {
   margin: 0;
-  padding-left: 18px;
+  padding: 8px 12px 8px 26px;
 }
 
 .sources-list li {
@@ -316,10 +422,11 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
+  padding: 7px 12px;
+  border: 1px solid var(--fg);
   background: var(--surface);
-  font-size: 13px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .status-bar[hidden] {
@@ -340,29 +447,40 @@ body {
 .composer {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
+  border: 1px solid var(--fg);
+  background: var(--bg);
 }
 
 .composer textarea {
   width: 100%;
-  min-height: 70px;
+  min-height: 62px;
   max-height: 220px;
   resize: vertical;
-  padding: 10px 12px;
-  border: 1px solid var(--fg);
-  background: var(--bg);
+  padding: 10px 12px 6px;
+  border: none;
+  background: transparent;
   color: var(--fg);
   font: inherit;
   line-height: 1.45;
 }
 
-.composer-actions {
+.composer textarea:focus {
+  outline: none;
+}
+
+.composer:focus-within {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+.composer-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 6px 10px 8px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
 }
 
 .composer-hint {
@@ -372,17 +490,26 @@ body {
 
 @media (max-width: 640px) {
   .app-shell {
-    padding: 14px 12px 0;
+    padding: 12px 12px 0;
     gap: 12px;
   }
 
   .topbar {
-    padding-bottom: 10px;
+    padding: 4px 0 10px;
+  }
+
+  .message-user {
+    max-width: 94%;
   }
 
   .btn {
     min-height: 40px;
     padding: 8px 14px;
+  }
+
+  .btn-compact {
+    min-height: 32px;
+    padding: 4px 10px;
   }
 
   .composer textarea {

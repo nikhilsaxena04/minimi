@@ -3,17 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>minimi</title>
+    <title>minimi — research agent</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <main class="app-shell">
       <header class="topbar">
         <div class="brand-group">
-          <h1 class="brand-title">minimi</h1>
+          <div class="brand-row">
+            <h1 class="brand-title">minimi</h1>
+            <span class="agent-badge" id="agent-state-pill">Ready</span>
+          </div>
           <div class="brand-meta" id="tz-label"></div>
         </div>
-        <button type="button" class="btn" id="new-chat-btn">New chat</button>
+        <div class="topbar-actions">
+          <button type="button" class="btn" id="new-chat-btn">+ New chat</button>
+        </div>
       </header>
 
       <section class="messages" id="messages" aria-live="polite"></section>
@@ -23,7 +28,7 @@
 
         <div class="status-bar" id="status-bar" hidden>
           <span id="status-text">Working...</span>
-          <button type="button" class="btn" id="stop-btn">Stop</button>
+          <button type="button" class="btn btn-compact" id="stop-btn">Stop</button>
         </div>
 
         <form class="composer" id="chat-form">
@@ -31,10 +36,10 @@
             id="prompt-input"
             rows="2"
             maxlength="8000"
-            placeholder="Ask a question, recall a past chat, or check what changed..."
+            placeholder="Ask a question, recall a past date, or check what changed..."
             aria-label="Message"
           ></textarea>
-          <div class="composer-actions">
+          <div class="composer-footer">
             <span class="composer-hint">Enter to send · Shift+Enter for newline</span>
             <button type="submit" class="btn btn-primary" id="send-btn">Send</button>
           </div>

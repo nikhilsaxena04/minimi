@@ -198,9 +198,10 @@ function initChatApp(libs) {
   const statusText = document.getElementById('status-text');
   const errorBanner = document.getElementById('error-banner');
   const tzLabel = document.getElementById('tz-label');
+  const agentStatePill = document.getElementById('agent-state-pill');
 
   const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  tzLabel.textContent = `Timezone: ${userTimeZone}`;
+  tzLabel.textContent = userTimeZone;
 
   let conversationId = getOrCreateConversationId();
   let activeAbortController = null;
@@ -237,6 +238,10 @@ function initChatApp(libs) {
     sendBtn.disabled = busy;
     newChatBtn.disabled = busy;
     statusBar.hidden = !busy;
+    if (agentStatePill) {
+      agentStatePill.textContent = busy ? 'Working' : 'Ready';
+      agentStatePill.dataset.state = busy ? 'working' : 'idle';
+    }
     if (elapsedTimer) {
       clearInterval(elapsedTimer);
       elapsedTimer = null;
@@ -255,9 +260,15 @@ function initChatApp(libs) {
     const wrapper = document.createElement('div');
     wrapper.className = 'empty-state';
 
+    const title = document.createElement('p');
+    title.className = 'empty-title';
+    title.textContent = 'Web research agent with date-aware recall';
+    wrapper.appendChild(title);
+
     const intro = document.createElement('p');
+    intro.className = 'empty-subtitle';
     intro.textContent =
-      'Local history starts empty. Ask a question or try an example prompt below:';
+      'Local history starts empty. Ask a question, recall a past date, or try an example below:';
     wrapper.appendChild(intro);
 
     const list = document.createElement('div');
@@ -266,7 +277,14 @@ function initChatApp(libs) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'example-btn';
-      btn.textContent = example;
+
+      const label = document.createElement('span');
+      label.textContent = example;
+      const arrow = document.createElement('span');
+      arrow.className = 'example-arrow';
+      arrow.textContent = '→';
+      btn.append(label, arrow);
+
       btn.addEventListener('click', () => {
         inputEl.value = example;
         inputEl.focus();
@@ -285,7 +303,7 @@ function initChatApp(libs) {
   function appendMessageElement(role, initialText = '') {
     clearEmptyState();
     const article = document.createElement('article');
-    article.className = 'message';
+    article.className = role === 'you' ? 'message message-user' : 'message message-agent';
 
     const header = document.createElement('div');
     header.className = 'message-header';
@@ -325,12 +343,21 @@ function initChatApp(libs) {
       sourcesBox.innerHTML = '';
       return;
     }
+    const existingDetails = sourcesBox.querySelector('.sources-details');
+    const wasOpen = existingDetails ? existingDetails.hasAttribute('open') : false;
+
     sourcesBox.hidden = false;
     sourcesBox.innerHTML = '';
 
-    const title = document.createElement('div');
-    title.className = 'sources-title';
-    title.textContent = 'Sources';
+    const details = document.createElement('details');
+    details.className = 'sources-details';
+    if (wasOpen) {
+      details.setAttribute('open', '');
+    }
+
+    const summary = document.createElement('summary');
+    summary.className = 'sources-summary';
+    summary.textContent = `Sources (${sources.length})`;
 
     const list = document.createElement('ul');
     list.className = 'sources-list';
@@ -355,7 +382,8 @@ function initChatApp(libs) {
       list.appendChild(li);
     }
 
-    sourcesBox.append(title, list);
+    details.append(summary, list);
+    sourcesBox.appendChild(details);
   }
 
   function createTraceView(bodyEl) {
