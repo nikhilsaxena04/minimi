@@ -24,7 +24,10 @@
       <section class="messages" id="messages" aria-live="polite"></section>
 
       <div class="composer-dock">
-        <div class="error-banner" id="error-banner" role="alert" hidden></div>
+        <div class="error-banner" id="error-banner" role="alert" hidden>
+          <span id="error-text"></span>
+          <button type="button" class="btn btn-ghost" id="error-dismiss-btn" aria-label="Dismiss notice">×</button>
+        </div>
 
         <div class="status-bar" id="status-bar" hidden>
           <span id="status-text">Working...</span>

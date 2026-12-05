@@ -26,7 +26,7 @@ body {
 }
 
 .app-shell {
-  max-width: 720px;
+  max-width: 760px;
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
@@ -76,6 +76,7 @@ body {
   letter-spacing: 0.05em;
   padding: 1px 6px;
   border: 1px solid var(--fg);
+  border-radius: 4px;
   background: var(--surface);
   color: var(--fg);
 }
@@ -103,6 +104,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   border: 1px solid var(--fg);
+  border-radius: 6px;
   padding: 7px 14px;
   min-height: 36px;
   font-family: inherit;
@@ -116,8 +118,23 @@ body {
 
 .btn-compact {
   padding: 4px 10px;
-  min-height: 30px;
+  min-height: 28px;
   font-size: 12px;
+}
+
+.btn-ghost {
+  border-color: var(--border);
+  color: var(--muted);
+  background: var(--bg);
+  padding: 2px 8px;
+  min-height: 24px;
+  font-size: 11px;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--fg);
+  background: var(--bg);
+  color: var(--fg);
 }
 
 .btn:hover:not(:disabled) {
@@ -151,12 +168,13 @@ body {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding: 4px 0 12px;
+  gap: 16px;
+  padding: 4px 0 14px;
 }
 
 .empty-state {
   border: 1px solid var(--border);
+  border-radius: 8px;
   padding: 20px;
   background: var(--surface);
 }
@@ -189,6 +207,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   border: 1px solid var(--border);
+  border-radius: 6px;
   padding: 10px 12px;
   min-height: 40px;
   font-family: inherit;
@@ -220,19 +239,30 @@ body {
 
 .message-user {
   align-self: flex-end;
-  max-width: 88%;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  max-width: 78%;
+  background: var(--fg);
+  color: var(--bg);
+  border: 1px solid var(--fg);
+  border-radius: 10px 10px 2px 10px;
   padding: 10px 14px;
 }
 
-.message-agent {
-  padding: 4px 0 16px;
-  border-bottom: 1px solid var(--border);
+.message-user .message-header {
+  color: #cccccc;
 }
 
-.message-agent:last-child {
-  border-bottom: none;
+.message-user .message-role {
+  color: var(--bg);
+}
+
+.message-agent {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 88%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px 10px 10px 2px;
+  padding: 12px 14px;
 }
 
 .message-header {
@@ -256,7 +286,9 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   border: 1px solid var(--fg);
+  border-radius: 4px;
   padding: 0 5px;
+  background: var(--surface);
 }
 
 .message-body {
@@ -325,11 +357,13 @@ body {
   font-size: 13px;
   background: var(--surface);
   padding: 1px 4px;
+  border-radius: 3px;
 }
 
 .message-body pre {
   background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: 6px;
   padding: 10px 12px;
   overflow-x: auto;
 }
@@ -341,8 +375,9 @@ body {
 }
 
 .sources-box {
-  margin-top: 4px;
+  margin-top: 2px;
   border: 1px solid var(--border);
+  border-radius: 6px;
   background: var(--surface);
   font-size: 12px;
 }
@@ -401,6 +436,17 @@ body {
   color: var(--muted);
 }
 
+.turn-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.turn-footer[hidden] {
+  display: none;
+}
+
 .turn-meta {
   font-size: 12px;
   color: var(--muted);
@@ -424,6 +470,7 @@ body {
   gap: 12px;
   padding: 7px 12px;
   border: 1px solid var(--fg);
+  border-radius: 6px;
   background: var(--surface);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -434,8 +481,13 @@ body {
 }
 
 .error-banner {
-  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
   border: 1px solid var(--fg);
+  border-radius: 6px;
   background: var(--surface);
   font-size: 13px;
 }
@@ -448,15 +500,17 @@ body {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--fg);
+  border-radius: 8px;
+  overflow: hidden;
   background: var(--bg);
 }
 
 .composer textarea {
   width: 100%;
-  min-height: 62px;
-  max-height: 220px;
-  resize: vertical;
-  padding: 10px 12px 6px;
+  min-height: 48px;
+  max-height: 180px;
+  resize: none;
+  padding: 10px 12px 8px;
   border: none;
   background: transparent;
   color: var(--fg);
@@ -499,7 +553,11 @@ body {
   }
 
   .message-user {
-    max-width: 94%;
+    max-width: 88%;
+  }
+
+  .message-agent {
+    max-width: 96%;
   }
 
   .btn {
@@ -509,6 +567,11 @@ body {
 
   .btn-compact {
     min-height: 32px;
+    padding: 4px 10px;
+  }
+
+  .btn-ghost {
+    min-height: 28px;
     padding: 4px 10px;
   }
 

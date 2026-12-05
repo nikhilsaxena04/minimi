@@ -197,6 +197,8 @@ function initChatApp(libs) {
   const statusBar = document.getElementById('status-bar');
   const statusText = document.getElementById('status-text');
   const errorBanner = document.getElementById('error-banner');
+  const errorText = document.getElementById('error-text');
+  const errorDismissBtn = document.getElementById('error-dismiss-btn');
   const tzLabel = document.getElementById('tz-label');
   const agentStatePill = document.getElementById('agent-state-pill');
 
@@ -210,14 +212,19 @@ function initChatApp(libs) {
   let currentStatusText = 'Working...';
   let turnStartMs = 0;
 
+  function resizeComposer() {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = `${Math.min(180, Math.max(48, inputEl.scrollHeight))}px`;
+  }
+
   function showError(message) {
     if (!message) {
       errorBanner.hidden = true;
-      errorBanner.textContent = '';
+      errorText.textContent = '';
       return;
     }
     errorBanner.hidden = false;
-    errorBanner.textContent = message;
+    errorText.textContent = message;
   }
 
   function formatElapsed() {
@@ -287,6 +294,7 @@ function initChatApp(libs) {
 
       btn.addEventListener('click', () => {
         inputEl.value = example;
+        resizeComposer();
         inputEl.focus();
       });
       list.appendChild(btn);
@@ -327,14 +335,43 @@ function initChatApp(libs) {
     sourcesBox.className = 'sources-box';
     sourcesBox.hidden = true;
 
+    const footer = document.createElement('div');
+    footer.className = 'turn-footer';
+    footer.hidden = role === 'you';
+
     const meta = document.createElement('div');
     meta.className = 'turn-meta';
 
-    article.append(header, body, sourcesBox, meta);
+    footer.appendChild(meta);
+
+    if (role === 'agent') {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn btn-ghost';
+      copyBtn.textContent = 'Copy';
+      copyBtn.hidden = true;
+      copyBtn.addEventListener('click', () => {
+        const plain = copyBtn.dataset.copyText || body.textContent || '';
+        if (!plain || !navigator.clipboard) return;
+        navigator.clipboard.writeText(plain).then(() => {
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => {
+            copyBtn.textContent = 'Copy';
+          }, 1400);
+        }).catch(() => undefined);
+      });
+      footer.appendChild(copyBtn);
+      article.append(header, body, sourcesBox, footer);
+      messagesEl.appendChild(article);
+      article.scrollIntoView({ block: 'end' });
+      return { article, body, sourcesBox, meta, footer, copyBtn };
+    }
+
+    article.append(header, body);
     messagesEl.appendChild(article);
     article.scrollIntoView({ block: 'end' });
 
-    return { article, body, sourcesBox, meta };
+    return { article, body, sourcesBox, meta, footer, copyBtn: null };
   }
 
   function renderSources(sourcesBox, sources) {
@@ -421,6 +458,7 @@ function initChatApp(libs) {
 
     showError('');
     inputEl.value = '';
+    resizeComposer();
     appendMessageElement('you', message);
     const assistantUi = appendMessageElement('agent', '');
 
@@ -489,6 +527,11 @@ function initChatApp(libs) {
           const totalSec = ((evt.data.timings?.totalMs ?? 0) / 1000).toFixed(1);
           const searches = evt.data.searches ?? 0;
           assistantUi.meta.textContent = `${searches} ${searches === 1 ? 'search' : 'searches'} · ${totalSec}s · ${citations.length} cited`;
+          assistantUi.footer.hidden = false;
+          if (assistantUi.copyBtn && finalText) {
+            assistantUi.copyBtn.dataset.copyText = finalText;
+            assistantUi.copyBtn.hidden = false;
+          }
         } else if (evt.event === 'error' && evt.data?.message) {
           showError(evt.data.message);
         }
@@ -498,6 +541,7 @@ function initChatApp(libs) {
         if (!draftText) {
           assistantUi.body.textContent = 'Stopped before response text arrived.';
         }
+        assistantUi.footer.hidden = false;
         assistantUi.meta.textContent = 'Stopped by user (partial response excluded from recall).';
       } else {
         const msg = error instanceof Error ? error.message : 'Network error.';
@@ -514,11 +558,17 @@ function initChatApp(libs) {
     void submitMessage(inputEl.value);
   });
 
+  inputEl.addEventListener('input', resizeComposer);
+
   inputEl.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       void submitMessage(inputEl.value);
     }
+  });
+
+  errorDismissBtn.addEventListener('click', () => {
+    showError('');
   });
 
   stopBtn.addEventListener('click', () => {
