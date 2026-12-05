@@ -2,14 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>minimi</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <main class="app-shell">
       <header class="topbar">
-        <div>
+        <div class="brand-group">
           <h1 class="brand-title">minimi</h1>
           <div class="brand-meta" id="tz-label"></div>
         </div>
@@ -18,29 +18,30 @@
 
       <section class="messages" id="messages" aria-live="polite"></section>
 
-      <div class="error-banner" id="error-banner" hidden></div>
+      <div class="composer-dock">
+        <div class="error-banner" id="error-banner" role="alert" hidden></div>
 
-      <div class="status-bar" id="status-bar" hidden>
-        <span id="status-text">Working...</span>
-        <button type="button" class="btn" id="stop-btn">Stop</button>
-      </div>
-
-      <form class="composer" id="chat-form">
-        <textarea
-          id="prompt-input"
-          rows="2"
-          maxlength="8000"
-          placeholder="Ask a question, recall a past chat, or check what changed..."
-          aria-label="Message"
-        ></textarea>
-        <div class="composer-actions">
-          <span class="composer-hint">Enter to send · Shift+Enter for newline</span>
-          <button type="submit" class="btn btn-primary" id="send-btn">Send</button>
+        <div class="status-bar" id="status-bar" hidden>
+          <span id="status-text">Working...</span>
+          <button type="button" class="btn" id="stop-btn">Stop</button>
         </div>
-      </form>
+
+        <form class="composer" id="chat-form">
+          <textarea
+            id="prompt-input"
+            rows="2"
+            maxlength="8000"
+            placeholder="Ask a question, recall a past chat, or check what changed..."
+            aria-label="Message"
+          ></textarea>
+          <div class="composer-actions">
+            <span class="composer-hint">Enter to send · Shift+Enter for newline</span>
+            <button type="submit" class="btn btn-primary" id="send-btn">Send</button>
+          </div>
+        </form>
+      </div>
     </main>
 
     <script type="module" src="/app.js"></script>
   </body>
 </html>
-

@@ -377,6 +377,9 @@ function initChatApp(libs) {
       await consumeSseStream(reader, (evt) => {
         if (evt.event === 'status' && evt.data?.text) {
           statusText.textContent = evt.data.text;
+          if (evt.data.text.startsWith('Search unavailable:')) {
+            showError(evt.data.text);
+          }
         } else if (evt.event === 'source' && evt.data?.id) {
           turnSources.push(evt.data);
           renderSources(assistantUi.sourcesBox, turnSources);
@@ -445,6 +448,8 @@ function initChatApp(libs) {
     .then((res) => (res.ok ? res.json() : null))
     .then((health) => {
       if (!health) return;
+      const searchLabel = health.searchConfigured ? 'Search: Exa ready' : 'Search: unconfigured';
+      tzLabel.textContent = `${userTimeZone} · ${searchLabel}`;
       const notices = [];
       if (!health.modelConfigured) {
         notices.push('Model key missing: set GEMINI_API_KEY or ANTHROPIC_API_KEY in .env.');

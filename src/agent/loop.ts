@@ -344,6 +344,11 @@ export async function runAgentTurn(input: RunAgentTurnInput): Promise<RunAgentTu
       await input.onEvent({ event: 'text', data: { delta: fallbackMsg } });
     }
 
+    const missingSearchNotice = ledger.getMissingProviderNotice();
+    if (missingSearchNotice && !draftText.includes('EXA_API_KEY')) {
+      draftText = `${draftText.trim()}\n\nConfiguration note: ${missingSearchNotice} Set EXA_API_KEY in .env and restart the server to enable web search.`;
+    }
+
     const checked = validateCitations(draftText, ledger);
     const totalMs = Date.now() - startedAt;
     const sourcesToPersist = ledger.getAll();

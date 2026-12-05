@@ -83,6 +83,15 @@ export class SourceLedger {
   private readonly byCanonicalUrl = new Map<string, SearchEvidence>();
   private readonly byId = new Map<string, SearchEvidence>();
   private queriesExecuted = 0;
+  private missingProviderNotice: string | undefined;
+
+  setMissingProviderNotice(message: string): void {
+    this.missingProviderNotice = message;
+  }
+
+  getMissingProviderNotice(): string | undefined {
+    return this.missingProviderNotice;
+  }
 
   getQueriesUsed(): number {
     return this.queriesExecuted;
@@ -196,7 +205,9 @@ export async function executeWebSearchBatch(
   }
 
   if (!ctx.provider) {
-    ctx.onStatus?.('Search unavailable: EXA_API_KEY not configured');
+    const notice = 'Search unavailable: EXA_API_KEY is not configured in .env.';
+    ctx.ledger.setMissingProviderNotice(notice);
+    ctx.onStatus?.(notice);
     return {
       evidence: [],
       queryReports: queries.map((q) => ({
@@ -204,7 +215,7 @@ export async function executeWebSearchBatch(
         mode: q.mode,
         status: 'error',
         sourceIds: [],
-        note: 'Search provider is not configured (missing EXA_API_KEY).',
+        note: notice,
       })),
       budgetNote:
         'Web search is unavailable because EXA_API_KEY is not configured in .env. Tell the user explicitly to set EXA_API_KEY in .env and restart the server, and do not invent facts or citations.',

@@ -230,3 +230,89 @@ test('HTTP server validates payloads, health endpoint, and missing credentials c
     await fs.rm(dir, { recursive: true, force: true });
   }
 });
+
+test('agent appends deterministic EXA_API_KEY configuration note when web_search runs without provider', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'minimi-noexa-'));
+  const store = new MessageStore(path.join(dir, 'messages.jsonl'));
+  await store.load();
+
+  let step = 0;
+  const model = new MockLanguageModelV3({
+    doStream: async () => {
+      step += 1;
+      const parts =
+        step === 1
+          ? [
+              {
+                type: 'tool-call',
+                toolCallId: 'c1',
+                toolName: 'web_search',
+                input: JSON.stringify({
+                  objective: 'Check current NVIDIA news',
+                  queries: [{ query: 'NVIDIA latest news', mode: 'news' }],
+                }),
+              },
+              {
+                type: 'finish',
+                finishReason: { unified: 'tool-calls', raw: 'tool-calls' },
+                usage: {
+                  inputTokens: { total: 50, noCache: 50, cacheRead: 0, cacheWrite: 0 },
+                  outputTokens: { total: 20, text: 20, reasoning: 0 },
+                },
+              },
+            ]
+          : [
+              { type: 'text-start', id: 't1' },
+              {
+                type: 'text-delta',
+                id: 't1',
+                delta: 'No search evidence is available to answer that.',
+              },
+              { type: 'text-end', id: 't1' },
+              {
+                type: 'finish',
+                finishReason: { unified: 'stop', raw: 'stop' },
+                usage: {
+                  inputTokens: { total: 80, noCache: 80, cacheRead: 0, cacheWrite: 0 },
+                  outputTokens: { total: 15, text: 15, reasoning: 0 },
+                },
+              },
+            ];
+
+      return {
+        stream: new ReadableStream({
+          start(controller) {
+            for (const part of parts) controller.enqueue(part as never);
+            controller.close();
+          },
+        }),
+      };
+    },
+  });
+
+  try {
+    const statuses: string[] = [];
+    const result = await runAgentTurn({
+      message: 'How is NVIDIA doing?',
+      conversationId: randomUUID(),
+      timeZone: 'UTC',
+      store,
+      config: loadConfig({ HOST: '127.0.0.1', PORT: '3000' }),
+      searchProvider: null,
+      abortSignal: new AbortController().signal,
+      modelOverride: model,
+      nowOverride: new Date('2026-12-05T10:00:00Z'),
+      onEvent: (evt) => {
+        if (evt.event === 'status') statuses.push(evt.data.text);
+      },
+    });
+
+    assert.equal(result.finalText.includes('EXA_API_KEY'), true);
+    assert.equal(
+      statuses.some((s) => s.includes('EXA_API_KEY')),
+      true
+    );
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
