@@ -452,6 +452,52 @@ function initChatApp(libs) {
     };
   }
 
+  function applyDoneEvent(assistantUi, data, turnSources, draftText) {
+    const finalText = typeof data.finalText === 'string' ? data.finalText : draftText;
+    const citations =
+      Array.isArray(data.citations) && data.citations.length > 0 ? data.citations : turnSources;
+    assistantUi.body.innerHTML = renderSafeMarkdown(finalText, turnSources, libs);
+    renderSources(assistantUi.sourcesBox, turnSources);
+    const totalSec = ((data.timings?.totalMs ?? 0) / 1000).toFixed(1);
+    const searches = data.searches ?? 0;
+    const searchLabel = searches === 1 ? 'search' : 'searches';
+    assistantUi.meta.textContent = `${searches} ${searchLabel} · ${totalSec}s · ${citations.length} cited`;
+    assistantUi.footer.hidden = false;
+    if (assistantUi.copyBtn && finalText) {
+      assistantUi.copyBtn.dataset.copyText = finalText;
+      assistantUi.copyBtn.hidden = false;
+    }
+  }
+
+  function handleStreamEvent(evt, state) {
+    if (evt.event === 'status' && evt.data?.text) {
+      if (!state.draftText) state.trace.pushStep(evt.data.text);
+      updateStatusDisplay(evt.data.text, state.draftText ? null : state.trace.getActiveEl());
+      if (evt.data.text.startsWith('Search unavailable:')) {
+        showError(evt.data.text);
+      }
+      return;
+    }
+    if (evt.event === 'source' && evt.data?.id) {
+      state.turnSources.push(evt.data);
+      renderSources(state.assistantUi.sourcesBox, state.turnSources);
+      return;
+    }
+    if (evt.event === 'text' && typeof evt.data?.delta === 'string') {
+      state.draftText += evt.data.delta;
+      state.assistantUi.body.innerHTML = renderSafeMarkdown(state.draftText, state.turnSources, libs);
+      state.assistantUi.article.scrollIntoView({ block: 'end' });
+      return;
+    }
+    if (evt.event === 'done' && evt.data) {
+      applyDoneEvent(state.assistantUi, evt.data, state.turnSources, state.draftText);
+      return;
+    }
+    if (evt.event === 'error' && evt.data?.message) {
+      showError(evt.data.message);
+    }
+  }
+
   async function submitMessage(rawMessage) {
     const message = rawMessage.trim();
     if (!message || isBusy) return;
@@ -466,14 +512,19 @@ function initChatApp(libs) {
     activeAbortController = controller;
     setBusy(true, 'Connecting...');
 
-    const trace = createTraceView(assistantUi.body);
-    trace.pushStep('Connecting...');
+    const streamState = {
+      assistantUi,
+      trace: createTraceView(assistantUi.body),
+      draftText: '',
+      turnSources: [],
+    };
+    streamState.trace.pushStep('Connecting...');
     elapsedTimer = setInterval(() => {
-      updateStatusDisplay(currentStatusText, draftText ? null : trace.getActiveEl());
+      updateStatusDisplay(
+        currentStatusText,
+        streamState.draftText ? null : streamState.trace.getActiveEl()
+      );
     }, 200);
-
-    let draftText = '';
-    const turnSources = [];
 
     try {
       const response = await fetch('/api/chat', {
@@ -501,44 +552,10 @@ function initChatApp(libs) {
       }
 
       const reader = response.body.getReader();
-      await consumeSseStream(reader, (evt) => {
-        if (evt.event === 'status' && evt.data?.text) {
-          if (!draftText) trace.pushStep(evt.data.text);
-          updateStatusDisplay(evt.data.text, draftText ? null : trace.getActiveEl());
-          if (evt.data.text.startsWith('Search unavailable:')) {
-            showError(evt.data.text);
-          }
-        } else if (evt.event === 'source' && evt.data?.id) {
-          turnSources.push(evt.data);
-          renderSources(assistantUi.sourcesBox, turnSources);
-        } else if (evt.event === 'text' && typeof evt.data?.delta === 'string') {
-          draftText += evt.data.delta;
-          assistantUi.body.innerHTML = renderSafeMarkdown(draftText, turnSources, libs);
-          assistantUi.article.scrollIntoView({ block: 'end' });
-        } else if (evt.event === 'done' && evt.data) {
-          const finalText =
-            typeof evt.data.finalText === 'string' ? evt.data.finalText : draftText;
-          const citations =
-            Array.isArray(evt.data.citations) && evt.data.citations.length > 0
-              ? evt.data.citations
-              : turnSources;
-          assistantUi.body.innerHTML = renderSafeMarkdown(finalText, turnSources, libs);
-          renderSources(assistantUi.sourcesBox, turnSources);
-          const totalSec = ((evt.data.timings?.totalMs ?? 0) / 1000).toFixed(1);
-          const searches = evt.data.searches ?? 0;
-          assistantUi.meta.textContent = `${searches} ${searches === 1 ? 'search' : 'searches'} · ${totalSec}s · ${citations.length} cited`;
-          assistantUi.footer.hidden = false;
-          if (assistantUi.copyBtn && finalText) {
-            assistantUi.copyBtn.dataset.copyText = finalText;
-            assistantUi.copyBtn.hidden = false;
-          }
-        } else if (evt.event === 'error' && evt.data?.message) {
-          showError(evt.data.message);
-        }
-      });
+      await consumeSseStream(reader, (evt) => handleStreamEvent(evt, streamState));
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
-        if (!draftText) {
+        if (!streamState.draftText) {
           assistantUi.body.textContent = 'Stopped before response text arrived.';
         }
         assistantUi.footer.hidden = false;

@@ -263,6 +263,12 @@ export async function runAgentTurn(input: RunAgentTurnInput): Promise<RunAgentTu
   let totalOutputTokens = 0;
   let totalTokensSum = 0;
 
+  const PART_STATUS_MAP: Record<string, string> = {
+    'reasoning-start': 'Thinking...',
+    'tool-input-start': 'Planning web search...',
+    'tool-result': 'Reviewing retrieved sources...',
+  };
+
   const consumePass = async (streamRes: {
     fullStream: AsyncIterable<{ type: string; text?: string; error?: unknown }>;
     steps: PromiseLike<Array<unknown>>;
@@ -276,23 +282,23 @@ export async function runAgentTurn(input: RunAgentTurnInput): Promise<RunAgentTu
       if (part.type === 'error') {
         throw part.error instanceof Error ? part.error : new Error(String(part.error));
       }
-      if (part.type === 'reasoning-start' && !emittedWritingStatus) {
-        await input.onEvent({ event: 'status', data: { text: 'Thinking...' } });
-      } else if (part.type === 'tool-input-start' && !emittedWritingStatus) {
-        await input.onEvent({ event: 'status', data: { text: 'Planning web search...' } });
-      } else if (part.type === 'tool-result' && !emittedWritingStatus) {
-        await input.onEvent({ event: 'status', data: { text: 'Reviewing retrieved sources...' } });
-      } else if (part.type === 'text-delta' && typeof part.text === 'string') {
-        if (!emittedWritingStatus) {
-          emittedWritingStatus = true;
-          await input.onEvent({ event: 'status', data: { text: 'Writing answer' } });
-        }
-        if (ttftMs === null) {
-          ttftMs = Date.now() - startedAt;
-        }
-        draftText += part.text;
-        await input.onEvent({ event: 'text', data: { delta: part.text } });
+      const mappedStatus = PART_STATUS_MAP[part.type];
+      if (mappedStatus && !emittedWritingStatus) {
+        await input.onEvent({ event: 'status', data: { text: mappedStatus } });
+        continue;
       }
+      if (part.type !== 'text-delta' || typeof part.text !== 'string') {
+        continue;
+      }
+      if (!emittedWritingStatus) {
+        emittedWritingStatus = true;
+        await input.onEvent({ event: 'status', data: { text: 'Writing answer' } });
+      }
+      if (ttftMs === null) {
+        ttftMs = Date.now() - startedAt;
+      }
+      draftText += part.text;
+      await input.onEvent({ event: 'text', data: { delta: part.text } });
     }
 
     const [steps, usage] = await Promise.all([streamRes.steps, streamRes.totalUsage]);
