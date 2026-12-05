@@ -1,0 +1,33 @@
+{
+  "name": "minimi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.21.0"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import tsx --watch src/server.ts",
+    "start": "node --env-file-if-exists=.env --import tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "eval": "node --env-file-if-exists=.env --import tsx eval/run.ts",
+    "seed:demo": "node --env-file-if-exists=.env --import tsx scripts/seed-demo.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.115",
+    "@ai-sdk/google": "4.0.133",
+    "@hono/node-server": "2.1.11",
+    "ai": "7.1.1",
+    "chrono-node": "2.10.3",
+    "dompurify": "3.5.1",
+    "hono": "4.13.23",
+    "marked": "18.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

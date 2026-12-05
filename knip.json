@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "project": ["src/**/*.ts", "test/**/*.ts", "eval/**/*.ts", "scripts/**/*.ts", "public/**/*.js"],
+  "paths": {
+    "/vendor/marked.esm.js": ["./node_modules/marked/lib/marked.esm.js"],
+    "/vendor/purify.es.mjs": ["./node_modules/dompurify/dist/purify.es.mjs"]
+  }
+}
