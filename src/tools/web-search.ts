@@ -226,8 +226,13 @@ export async function executeWebSearchBatch(
   const allowedQueries = queries.slice(0, remaining);
   const droppedQueries = queries.slice(remaining);
   ctx.ledger.recordQueriesExecuted(allowedQueries.length);
+  const preview = allowedQueries
+    .slice(0, 2)
+    .map((q) => q.query.slice(0, 28))
+    .join(', ');
+  const suffix = allowedQueries.length > 2 ? ', ...' : '';
   ctx.onStatus?.(
-    `Searching ${allowedQueries.length} ${allowedQueries.length === 1 ? 'query' : 'queries'}`
+    `Searching ${allowedQueries.length} ${allowedQueries.length === 1 ? 'query' : 'queries'} (${preview}${suffix})`
   );
 
   const seenIdsInBatch = new Set<string>();

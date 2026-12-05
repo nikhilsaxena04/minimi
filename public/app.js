@@ -205,6 +205,9 @@ function initChatApp(libs) {
   let conversationId = getOrCreateConversationId();
   let activeAbortController = null;
   let isBusy = false;
+  let elapsedTimer = null;
+  let currentStatusText = 'Working...';
+  let turnStartMs = 0;
 
   function showError(message) {
     if (!message) {
@@ -216,12 +219,35 @@ function initChatApp(libs) {
     errorBanner.textContent = message;
   }
 
+  function formatElapsed() {
+    return `${((Date.now() - turnStartMs) / 1000).toFixed(1)}s`;
+  }
+
+  function updateStatusDisplay(status, activeStepEl) {
+    currentStatusText = status;
+    const elapsed = formatElapsed();
+    statusText.textContent = `${currentStatusText} · ${elapsed}`;
+    if (activeStepEl) {
+      activeStepEl.textContent = `▸ ${currentStatusText} (${elapsed})`;
+    }
+  }
+
   function setBusy(busy, status = 'Working...') {
     isBusy = busy;
     sendBtn.disabled = busy;
     newChatBtn.disabled = busy;
     statusBar.hidden = !busy;
-    statusText.textContent = status;
+    if (elapsedTimer) {
+      clearInterval(elapsedTimer);
+      elapsedTimer = null;
+    }
+    if (busy) {
+      turnStartMs = Date.now();
+      currentStatusText = status;
+      statusText.textContent = `${status} · 0.0s`;
+    } else {
+      statusText.textContent = status;
+    }
   }
 
   function renderEmptyState() {
@@ -332,6 +358,35 @@ function initChatApp(libs) {
     sourcesBox.append(title, list);
   }
 
+  function createTraceView(bodyEl) {
+    const traceEl = document.createElement('div');
+    traceEl.className = 'progress-trace';
+    bodyEl.innerHTML = '';
+    bodyEl.appendChild(traceEl);
+
+    const steps = [];
+    let activeStepEl = null;
+
+    const pushStep = (label) => {
+      if (steps[steps.length - 1] === label) return;
+      if (activeStepEl) {
+        activeStepEl.className = '';
+        activeStepEl.textContent = `✓ ${steps[steps.length - 1]}`;
+      }
+      steps.push(label);
+      const line = document.createElement('div');
+      line.className = 'progress-step-active';
+      line.textContent = `▸ ${label} (${formatElapsed()})`;
+      traceEl.appendChild(line);
+      activeStepEl = line;
+    };
+
+    return {
+      pushStep,
+      getActiveEl: () => activeStepEl,
+    };
+  }
+
   async function submitMessage(rawMessage) {
     const message = rawMessage.trim();
     if (!message || isBusy) return;
@@ -344,6 +399,12 @@ function initChatApp(libs) {
     const controller = new AbortController();
     activeAbortController = controller;
     setBusy(true, 'Connecting...');
+
+    const trace = createTraceView(assistantUi.body);
+    trace.pushStep('Connecting...');
+    elapsedTimer = setInterval(() => {
+      updateStatusDisplay(currentStatusText, draftText ? null : trace.getActiveEl());
+    }, 200);
 
     let draftText = '';
     const turnSources = [];
@@ -376,7 +437,8 @@ function initChatApp(libs) {
       const reader = response.body.getReader();
       await consumeSseStream(reader, (evt) => {
         if (evt.event === 'status' && evt.data?.text) {
-          statusText.textContent = evt.data.text;
+          if (!draftText) trace.pushStep(evt.data.text);
+          updateStatusDisplay(evt.data.text, draftText ? null : trace.getActiveEl());
           if (evt.data.text.startsWith('Search unavailable:')) {
             showError(evt.data.text);
           }
@@ -405,6 +467,9 @@ function initChatApp(libs) {
       });
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
+        if (!draftText) {
+          assistantUi.body.textContent = 'Stopped before response text arrived.';
+        }
         assistantUi.meta.textContent = 'Stopped by user (partial response excluded from recall).';
       } else {
         const msg = error instanceof Error ? error.message : 'Network error.';

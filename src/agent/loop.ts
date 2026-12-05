@@ -276,7 +276,13 @@ export async function runAgentTurn(input: RunAgentTurnInput): Promise<RunAgentTu
       if (part.type === 'error') {
         throw part.error instanceof Error ? part.error : new Error(String(part.error));
       }
-      if (part.type === 'text-delta' && typeof part.text === 'string') {
+      if (part.type === 'reasoning-start' && !emittedWritingStatus) {
+        await input.onEvent({ event: 'status', data: { text: 'Thinking...' } });
+      } else if (part.type === 'tool-input-start' && !emittedWritingStatus) {
+        await input.onEvent({ event: 'status', data: { text: 'Planning web search...' } });
+      } else if (part.type === 'tool-result' && !emittedWritingStatus) {
+        await input.onEvent({ event: 'status', data: { text: 'Reviewing retrieved sources...' } });
+      } else if (part.type === 'text-delta' && typeof part.text === 'string') {
         if (!emittedWritingStatus) {
           emittedWritingStatus = true;
           await input.onEvent({ event: 'status', data: { text: 'Writing answer' } });
@@ -298,6 +304,7 @@ export async function runAgentTurn(input: RunAgentTurnInput): Promise<RunAgentTu
 
   try {
     const geminiOptions = getGeminiProviderOptions(input);
+    await input.onEvent({ event: 'status', data: { text: 'Thinking...' } });
 
     const result = streamText({
       model,
